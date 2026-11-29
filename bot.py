@@ -4,12 +4,12 @@ from threading import Thread
 from flask import Flask
 import pandas as pd
 from openpyxl import load_workbook
-from rubika_bot_api.api import Robot
+from rubika_bot_api import Bot
 
-# توکن از محیط خوانده می‌شود
+# خواندن توکن از محیط (امن‌تر)
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "DAEIGA0NLXEOLGEINSBTFXDLOLGTAKOVHXDJTYVGNUKRIMCNNUYWAEZTCVMUVEIM")
 TEMPLATE_FILE = "Electronics_books_template.xlsx"
-bot = Robot(token=BOT_TOKEN)
+bot = Bot(BOT_TOKEN)
 
 # --- بخش Flask برای زنده نگه داشتن سرویس رایگان ---
 app = Flask('')
@@ -24,18 +24,18 @@ def keep_alive():
 # --------------------------------------------------
 
 @bot.on_message()
-async def handle_message(bot_instance, message_context):
-    if message_context.file:
-        await message_context.reply("⏳ فایل دریافت شد. در حال پردازش...")
-        # دریافت فایل (متد ممکن است بر اساس نسخه کتابخانه متفاوت باشد)
-        file_path = await message_context.download_file() 
+async def handle_message(message):
+    if message.file:
+        await message.reply("⏳ فایل دریافت شد. در حال پردازش...")
+        # متد دانلود فایل در این کتابخانه
+        file_path = await message.download() 
         output_file = process_invoice_file(file_path)
         if output_file:
-            await message_context.reply_file(output_file, caption="✅ دفتر پر شد. فایل آماده است.")
+            await message.reply_file(output_file, caption="✅ دفتر پر شد. فایل آماده است.")
         else:
-            await message_context.reply("❌ خطا در پردازش فایل. لطفاً دوباره تلاش کنید.")
+            await message.reply("❌ خطا در پردازش فایل. لطفاً دوباره تلاش کنید.")
     else:
-        await message_context.reply("لطفاً فایل اکسل فاکتورها را ارسال کنید.")
+        await message.reply("لطفاً فایل اکسل فاکتورها را ارسال کنید.")
 
 def process_invoice_file(input_path):
     try:
@@ -102,4 +102,4 @@ def process_invoice_file(input_path):
 if __name__ == "__main__":
     keep_alive()
     print("ربات روشن شد...")
-    asyncio.run(bot.run())
+    bot.run()
