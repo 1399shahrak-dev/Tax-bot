@@ -2,3 +2,4 @@ rubika-bot-api
 pandas
 openpyxl
 Flask
+orjson
