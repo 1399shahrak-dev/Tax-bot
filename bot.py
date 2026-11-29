@@ -1,12 +1,25 @@
-﻿import os
+import os
+from threading import Thread
+from flask import Flask
 import pandas as pd
 from openpyxl import load_workbook
 from rubika_bot_api import Bot
 
-# ⚠️ توکن خودت رو اینجا بین دو تا دابل کوتیشن بذار ⚠️
-BOT_TOKEN = "DAEIGA0NLXEOLGEINSBTFXDLOLGTAKOVHXDJTYVGNUKRIMCNNUYWAEZTCVMUVEIM" 
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "DAEIGA0NLXEOLGEINSBTFXDLOLGTAKOVHXDJTYVGNUKRIMCNNUYWAEZTCVMUVEIM")
 TEMPLATE_FILE = "Electronics_books_template.xlsx"
 bot = Bot(BOT_TOKEN)
+
+# --- بخش وب‌سایت ساختگی برای رایگان موندن ---
+app = Flask('')
+@app.route('/')
+def home():
+    return "Bot is alive!"
+def run_web():
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 8080)))
+def keep_alive():
+    t = Thread(target=run_web)
+    t.start()
+# --------------------------------------------
 
 @bot.on_message()
 async def handle_message(message):
@@ -84,5 +97,6 @@ def process_invoice_file(input_path):
         return None
 
 if __name__ == "__main__":
+    keep_alive()
     print("ربات روشن شد...")
     bot.run()
